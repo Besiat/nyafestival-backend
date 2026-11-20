@@ -73,6 +73,8 @@ import { NominationTypeService } from './services/nomination-type.service'
 import { ApplicationParticipant } from './entity/festival/application-participant.entity'
 import { LinkedApplicationService } from './services/linked-application.service'
 import { JuryController } from './controllers/jury.controller'
+import { StageController } from './controllers/stage.controller'
+import { StageExportService } from './services/stage-export.service'
 
 loadEnv()
 
@@ -140,6 +142,7 @@ loadEnv()
     TicketsController,
     QuestController,
     QuestRunController,
+    StageController,
   ],
   providers: [
     {
@@ -175,6 +178,7 @@ loadEnv()
     QuestService,
     QuestRunService,
     VkAuthService,
+    StageExportService,
     {
       provide: 'IQuest',
       useClass: Quest2025,

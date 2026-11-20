@@ -240,7 +240,7 @@ export class ScheduleService {
             .getMany();
     }
 
-    private getBlockStartTimes(container: ScheduleContainer, blocks: Block[]): Map<string, string | undefined> {
+    getBlockStartTimes(container: ScheduleContainer, blocks: Block[]): Map<string, string | undefined> {
         const blockStartTimes = new Map<string, string | undefined>();
 
         if (container.timeMode === 'none') {

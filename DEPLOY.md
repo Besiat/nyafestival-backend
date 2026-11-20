@@ -113,6 +113,25 @@ They don't change the PM2 process list, the apps' environment variables, nginx c
 They install and migrate with the same Node binary PM2 runs the apps with
 (currently `/root/backend-deployments/0364db7/runtime`, left by an earlier deploy; the scripts never delete it).
 
+## Stage app export token
+
+The stage app downloads the schedule from `GET https://nyafest.ru/api/stage/export` with `Authorization: Bearer <token>`.
+The endpoint answers 503 until `STAGE_EXPORT_TOKEN` is set on the server. Deploys don't touch it.
+
+1. Make a token: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`.
+   It contains only letters, digits, `-` and `_`. A token with `#` gets cut off at the `#`, because `.env` treats it as the start of a comment.
+   Such a token has to be wrapped in single quotes: `STAGE_EXPORT_TOKEN='...'`.
+2. Put it on the server and restart the API:
+
+   ```sh
+   ssh nyafest "printf '\nSTAGE_EXPORT_TOKEN=<token>\n' >> /root/nyafestival-backend/.env && pm2 restart nyafest-api"
+   ```
+
+3. Check: `curl -s -o /dev/null -w "%{http_code}" https://nyafest.ru/api/stage/export` prints `401` (no token sent) instead of `503`.
+4. Enter the same token in the stage app settings.
+
+To revoke it, delete the line from `/root/nyafestival-backend/.env` (or replace the token) and restart `nyafest-api`.
+
 ## Troubleshooting
 
 - **"SSH alias nyafest is not configured"**: do the one-time setup above.

@@ -162,6 +162,7 @@ export class StageExportService {
             id: scheduleItem.scheduleItemId,
             blockId: scheduleItem.blockId,
             order: scheduleItem.order,
+            number: scheduleItem.assignedSequenceNumber ?? null,
             title: scheduleItem.title || scheduleItem.name,
             subtitle: scheduleItem.subtitle || null,
             applicationId: scheduleItem.applicationId || null,

@@ -67,6 +67,13 @@ export class StageExportItemDTO {
     @ApiProperty({ description: 'Order within the block' })
     order: number;
 
+    @ApiProperty({
+        type: Number,
+        nullable: true,
+        description: 'Sequence number assigned when the numbering was locked; null while it is not locked',
+    })
+    number: number | null;
+
     @ApiProperty()
     title: string;
 

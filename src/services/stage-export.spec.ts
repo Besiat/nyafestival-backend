@@ -97,7 +97,15 @@ describe('StageExportService', () => {
         { blockId: 'b3', name: 'Cover Dance', order: 3, durationInSeconds: '600' },
     ] as unknown as Block[];
     const scheduleItems = [
-        { scheduleItemId: 's2', blockId: 'b3', order: 0, name: 'Team (Уфа)', title: 'Team (Уфа)', applicationId: 'a1' },
+        {
+            scheduleItemId: 's2',
+            blockId: 'b3',
+            order: 0,
+            name: 'Team (Уфа)',
+            title: 'Team (Уфа)',
+            applicationId: 'a1',
+            assignedSequenceNumber: 7,
+        },
         {
             scheduleItemId: 's1',
             blockId: 'b1',
@@ -152,6 +160,8 @@ describe('StageExportService', () => {
             { id: 'b3', name: 'Cover Dance', order: 3, durationSeconds: 600, startTime: '12:45', endTime: null },
         ]);
         expect(result.items.map(item => item.id)).toEqual(['s1', 's2']);
+        // The number is the one assigned by locking, not the position; an item without one exports null.
+        expect(result.items.map(item => item.number)).toEqual([null, 7]);
         expect(result.items[0]).toMatchObject({
             title: 'Приветствие',
             subtitle: 'Ведущие',

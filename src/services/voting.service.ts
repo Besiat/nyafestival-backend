@@ -4,6 +4,9 @@ import { In, Repository } from "typeorm";
 import { Vote } from "../entity/festival/vote.entity";
 import { Application, ApplicationState } from "../entity/festival/application.entity";
 import { StageVote } from "../entity/festival/stage-vote.entity";
+import { Ticket } from '../entity/festival/ticket.entity';
+import { ScheduleItem } from '../entity/festival/schedule-item.entity';
+import { ScheduleContainer } from '../entity/festival/schedule-container.entity';
 import { SubNomination } from "../entity/festival/sub-nomination.entity";
 import { VoteDTO } from "../dto/vote.dto";
 import { VoteViewDTO } from "../dto/vote-view.dto";
@@ -24,7 +27,10 @@ export class VotingService {
         private readonly stageVoteRepository: Repository<StageVote>,
 
         @InjectRepository(SubNomination)
-        private readonly subNominationRepository: Repository<SubNomination>
+        private readonly subNominationRepository: Repository<SubNomination>,
+        @InjectRepository(Ticket) private readonly ticketRepository: Repository<Ticket>,
+        @InjectRepository(ScheduleItem) private readonly scheduleItemRepository: Repository<ScheduleItem>,
+        @InjectRepository(ScheduleContainer) private readonly scheduleContainerRepository: Repository<ScheduleContainer>
     ) { }
 
     async vote(userId: string, voteDto: VoteDTO): Promise<void> {
@@ -122,13 +128,21 @@ export class VotingService {
 
     async toggleStageVote(applicationId: string, userId: string): Promise<void> {
         const existingVote = await this.stageVoteRepository.findOne({ where: { applicationId, userId } });
+        await this.setStageVote(applicationId, userId, !existingVote);
+    }
 
-        if (existingVote) {
-            await this.stageVoteRepository.remove(existingVote);
-        } else {
-            const newVote = this.stageVoteRepository.create({ applicationId, userId });
-            await this.stageVoteRepository.save(newVote);
+    async setStageVote(applicationId: string, userId: string, liked: boolean): Promise<void> {
+        if (typeof liked !== 'boolean') throw new BadRequestException('Invalid vote state');
+        if (!await this.ticketRepository.existsBy({ userId })) throw new BadRequestException('Ticket required');
+        if (!liked) {
+            await this.stageVoteRepository.delete({ applicationId, userId });
+            return;
         }
+        const container = await this.scheduleContainerRepository.findOneBy({ code: 'main-stage' });
+        if (!container || !await this.scheduleItemRepository.existsBy({ applicationId, scheduleContainerId: container.scheduleContainerId })) {
+            throw new BadRequestException('Application is not on the stage schedule');
+        }
+        await this.stageVoteRepository.createQueryBuilder().insert().values({ applicationId, userId }).orIgnore().execute();
     }
 
     async getStageVoteSummary(): Promise<StageVoteSummaryDTO[]> {

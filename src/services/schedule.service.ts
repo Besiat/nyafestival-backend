@@ -295,7 +295,9 @@ export class ScheduleService {
     }
 
     private async mapBlocksToDTOs(blocks: Block[], userId?: string): Promise<BlockForScheduleItemForUserDTO[]> {
-        const likes = await this.stageVoteRepository.find();
+        const likes = new Set(userId
+            ? (await this.stageVoteRepository.find({ where: { userId } })).map(vote => vote.applicationId)
+            : []);
         const blockDTOs = [] as BlockForScheduleItemForUserDTO[];
         for (const block of blocks) {
             const blockDTO = new BlockForScheduleItemForUserDTO();
@@ -322,8 +324,7 @@ export class ScheduleService {
                 scheduleItemDTO.assignedSequenceNumber = scheduleItem.assignedSequenceNumber;
                 scheduleItemDTO.scheduleItemId = scheduleItem.scheduleItemId;
                 if (userId && scheduleItem.applicationId) {
-                    scheduleItemDTO.liked =
-                        likes.find(vote => vote.userId === userId && vote.applicationId === scheduleItem.applicationId) !== undefined;
+                    scheduleItemDTO.liked = likes.has(scheduleItem.applicationId);
                 }
                 scheduleItemDTOs.push(scheduleItemDTO);
             }

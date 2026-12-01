@@ -1,4 +1,4 @@
-import { Controller, Post, Get, UseGuards, Request, Body, Param } from '@nestjs/common';
+import { Controller, Post, Get, Put, UseGuards, Request, Body, Param } from '@nestjs/common';
 import { JwtAuthGuard } from '../guards/jwt-guard';
 import { AdminGuard } from '../guards/admin-guard';
 import { VotingService } from '../services/voting.service';
@@ -60,6 +60,14 @@ export class VotingController {
     async toggleVote(@Request() req, @Param('applicationId') applicationId: string): Promise<void> {
         const userId = req.user.userId;
         await this.votingService.toggleStageVote(applicationId, userId);
+    }
+
+    @Put('stage-vote/:applicationId')
+    @ApiBearerAuth()
+    @UseGuards(JwtAuthGuard)
+    async setStageVote(@Request() req, @Param('applicationId') applicationId: string, @Body() body: { liked: boolean }): Promise<{ liked: boolean }> {
+        await this.votingService.setStageVote(applicationId, req.user.userId, body?.liked);
+        return { liked: body.liked };
     }
 
     @Get('getStageVoteSummary')
